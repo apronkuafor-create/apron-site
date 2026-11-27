@@ -876,6 +876,18 @@ footer .lgf{height:44px!important}
  .io-moz.n3 .io-tile:first-child{grid-row:auto;grid-column:1/3}
 }
 @media(max-width:560px){.io-ih .im{margin:auto -16px 0;height:130px}.io-moz span{font-size:12.5px;padding:6px 11px;left:10px;bottom:10px}}
+
+/* v14: öne çıkan özellikler */
+.ozab{font-size:19px;color:#424245;margin:10px 0 0;line-height:1.4}
+.ozg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 28px;padding:24px 0 22px;margin-top:22px;border-top:1px solid var(--i-line)}
+.ozi{display:flex;gap:14px;align-items:flex-start}
+.ozi>svg{width:34px;height:34px;flex:none;color:var(--i-ink);margin-top:1px}
+.ozi b{display:block;font-size:14px;font-weight:600;color:var(--i-ink)}
+.ozi span{display:block;font-size:15.5px;font-style:italic;color:#424245;line-height:1.4;margin-top:3px}
+.ozbr{display:flex;gap:4px;margin-top:8px;max-width:150px}.ozbr b{flex:1;height:5px;border-radius:3px;background:#d2d2d7}.ozbr b.d{background:var(--i-ink)}
+.ozih{font-size:14px;color:var(--i-mute);padding-bottom:6px}
+.ozih a{color:var(--i-ink);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:560px){.ozg{gap:18px 14px}.ozi{gap:10px}.ozi>svg{width:28px;height:28px}.ozi span{font-size:14.5px}}
 /* ===== mobil ===== */
 @media(max-width:1000px){
  .io-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
@@ -1090,6 +1102,29 @@ function olcekUrun(u){const tt=tutus(u),b=bitis(u),k=ihtiyac(u),P=[];
   if(k!=="diger")P.push(`<div class="ih"><small>İhtiyaç:</small><a data-ih="${k}">${esc(IH_AD[k])}</a></div>`);
   return P.length?`<div class="yu">${P.join("")}</div>`:""}
 let secIh="";
+/* ===== Öne çıkan özellik simgeleri (site ve yönetimde aynı) ===== */
+const OZ_IK={
+ hacim:{ad:"Hacim / boyut",s:'<path d="M9 3h6M10 3v3.2c0 .5-.3 1-.7 1.3C7.6 8.7 7 10 7 11.6V19a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-7.4c0-1.6-.6-2.9-2.3-4.1-.4-.3-.7-.8-.7-1.3V3"/><path d="M7 13h10"/>'},
+ ph:{ad:"pH",s:'<rect x="3.5" y="3.5" width="17" height="17" rx="2.5"/><path d="M7.5 16.5v-7h2.2a1.8 1.8 0 0 1 0 3.6H7.5M13 9.5v7M13 13h3.5M16.5 9.5v7"/>'},
+ icerik:{ad:"İçerik",s:'<path d="M5 19c0-8 5.5-13 14-14-.5 8.5-6 14-14 14z"/><path d="M5 19 13 11"/>'},
+ icermez:{ad:"İçermez",s:'<circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/>'},
+ tutus:{ad:"Tutuş",s:'<path d="M5 19V14M10 19V10M15 19V7M20 19V4"/>'},
+ bitis:{ad:"Bitiş / parlaklık",s:'<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18"/>'},
+ sac:{ad:"Saç / cilt tipi",s:'<path d="M4 20c2-6 2-11 0-16M9 20c2-6 2-11 0-16M14 20c2-6 2-11 0-16M19 20c2-6 2-11 0-16"/>'},
+ koku:{ad:"Koku",s:'<path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z"/>'},
+ vegan:{ad:"Doğal / vegan",s:'<path d="M12 21V9M12 13c-4 0-7-3-7-8 4 0 7 3 7 8zM12 11c0-4 3-7 7-7 0 4-3 7-7 7z"/>'},
+ yer:{ad:"Üretim yeri",s:'<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>'},
+ sure:{ad:"Süre / etki",s:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'},
+ kullan:{ad:"Kullanım",s:'<path d="M7 11V5.5a1.5 1.5 0 0 1 3 0V11M10 10V4.5a1.5 1.5 0 0 1 3 0V10M13 10.5V6a1.5 1.5 0 0 1 3 0v7c0 4-2.5 7-6 7-2.5 0-4-1.2-5.5-3.5L3 14a1.5 1.5 0 0 1 2.5-1.6L7 14"/>'},
+ genel:{ad:"Genel",s:'<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>'}};
+const ozSvg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${(OZ_IK[k]||OZ_IK.genel).s}</svg>`;
+// "3/4" ya da "4 üzerinden 3" gibi bir değerden ölçek çıkar
+const ozOlcek=d=>{const m=String(d||"").match(/([0-5])\s*\/\s*([45])|([45])\s*üzerinden\s*([0-5])/i);return m?(m[1]?{v:+m[1],t:+m[2]}:{v:+m[4],t:+m[3]}):null};
+
+function ozBlok(u){const O=(Array.isArray(u.ozellikler)?u.ozellikler:[]).filter(o=>o&&o.baslik&&o.deger),ab=String(u.alt_baslik||"").trim(),k=ihtiyac(u);
+  if(!O.length&&!ab)return olcekUrun(u);
+  return `${ab?`<p class="ozab">${esc(ab)}</p>`:""}${O.length?`<div class="ozg">${O.map(o=>{const c=o.ikon==="tutus"?ozOlcek(o.deger):null;
+    return `<div class="ozi">${ozSvg(o.ikon)}<div><b>${esc(o.baslik)}</b><span>${esc(o.deger)}</span>${c?`<i class="ozbr" aria-hidden="true">${Array.from({length:c.t},(_,i)=>`<b${i<c.v?' class="d"':""}></b>`).join("")}</i>`:""}</div></div>`}).join("")}</div>${k!=="diger"?`<div class="ozih">İhtiyaç: <a data-ih="${k}">${esc(IH_AD[k])}</a></div>`:""}`:olcekUrun(u)}`}
 // kartta marka adı ayrıca yazıldığı için baştaki marka adını kısalt
 function kisaAd(u){let a=String(u.ad_tam||"");const m=String(u.marka||"").trim();
   if(m){const r=new RegExp("^"+m.replace(/[.*+?^${}()|[\]\\]/g,"\\$&").replace(/'/g,"['’]?")+"\\s*[-–:]?\\s*","i");const b=a.replace(r,"");if(b.length>3)a=b}
@@ -1372,7 +1407,7 @@ function cizUrun(id){
   <div class="wrap pdp">
     <div class="gal"><div class="gthumbs">${imgs.length+VIDLER(u).length>1?imgs.map((x,i)=>`<button class="gth${i?"":" on"}" data-g="${i}" aria-label="Görsel ${i+1}"><img src="${esc(x)}" alt=""></button>`).join("")+VIDLER(u).map((v,i)=>`<button class="gth vt" data-gv="${i}" aria-label="Video ${i+1}${v.baslik?": "+esc(v.baslik):""}">${vKapak(v)?`<img src="${esc(vKapak(v))}" alt="" onerror="this.remove()">`:""}</button>`).join(""):""}</div>
       <div class="gmain" id="gmain">${imgs.length?`<img src="${esc(imgs[0])}" alt="${esc(u.ad_tam)}">`:VIDLER(u).length?vKart(VIDLER(u)[0],'data-gv="0"'):esc((u.marka||"A").slice(0,1))}</div></div>
-    <div class="pinfo"><a class="bm" data-m="${esc(u.marka)}">${esc(u.marka)}</a><h1>${esc(kisaAd(u))}</h1><span style="color:var(--i-mute)">${esc(u.ml)}</span>${olcekUrun(u)}
+    <div class="pinfo"><a class="bm" data-m="${esc(u.marka)}">${esc(u.marka)}</a><h1>${esc(kisaAd(u))}</h1><span style="color:var(--i-mute)">${esc(u.ml)}</span>${ozBlok(u)}
       <div class="pbad"><span class="pb">${IK.kalkan}Orijinal ürün</span><span class="pb">${IK.makas}Salon stoğundan</span><span class="pb">${IK.fatura}Faturalı satış</span>${u.uzman_gorus?`<span class="pb">${IK.yildiz}Salon uzmanı önerisi</span>`:""}</div>
       <div class="pp">${TL(u.fiyat)}<span class="kdv">KDV dahil</span></div>${stokEt(u)}<hr><div class="ds">${par(u.aciklama)}</div></div>
     <aside class="buy"><div class="pp">${TL(u.fiyat)}<span class="kdv">KDV dahil</span></div>${stokEt(u)}
