@@ -223,6 +223,11 @@ table.tg{width:100%;border-collapse:collapse;font-size:14px}.tg th{position:stic
 
 @media(max-width:700px){.rh{grid-template-columns:26px 44px minmax(0,1fr)!important}.rh>div:last-child{grid-column:1/-1;text-align:left!important;display:flex;align-items:center;gap:10px;flex-wrap:wrap}.rh .a{word-break:normal}}
 .kw[data-kak="ozel"] .ks[data-ks="ozel"]{display:block}
+.cvr{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#f4f7fb;border:1px solid #dbe4ef;border-radius:10px;padding:8px 12px;margin:0 0 12px}
+.cvr .cvr-b{font-weight:600;font-size:14px}
+.cvr select{width:auto;min-width:120px}
+.cvr .st-i{flex-basis:100%;margin:0}
+@media(min-width:900px){.cvr .st-i{flex-basis:auto;flex:1}}
 .ozl{display:flex;flex-direction:column;gap:8px}
 .ozr{display:grid;grid-template-columns:40px 170px minmax(0,1fr) minmax(0,1.6fr) auto;gap:8px;align-items:center;background:#fff;border:1px solid var(--line,#e5e2dc);border-radius:10px;padding:8px}
 .ozr .ozi{width:40px;height:40px;border-radius:9px;background:#f4f2ee;display:grid;place-items:center}
@@ -496,10 +501,10 @@ function govde(u){
   <div class="ks" data-ks="getir">${(cekSon=null,cekBlok(u))}</div>
   <div class="ks" data-ks="gorsel"><div class="bl"><h3>Ürün görselleri <small>İlk görsel ana görseldir; yüklerken otomatik küçültülür.</small></h3><div id="gal"></div></div>
   <div class="bl"><h3>Ürün videoları <small>Sitede ürün galerisinde ve ana sayfadaki “Salonda kullanıyoruz” bölümünde görünür.</small></h3><div id="vid"></div></div></div>
-  <div class="ks" data-ks="ozel"><div class="bl"><h3>Öne çıkan özellikler <small>Ürün sayfasında başlığın hemen altında simgeli kutucuklar olarak görünür. Ürün hangi özelliğiyle öne çıkıyorsa onu yazın; boş bırakırsanız bu alan sitede hiç görünmez.</small></h3>
+  <div class="ks" data-ks="ozel"><div class="bl"><div class="cvr"><span class="cvr-b">Yazıları çevir:</span><select class="cdil" aria-label="Hedef dil"><option value="tr">Türkçe</option><option value="en">İngilizce</option><option value="de">Almanca</option><option value="fr">Fransızca</option><option value="it">İtalyanca</option><option value="es">İspanyolca</option><option value="ru">Rusça</option><option value="ar">Arapça</option></select><button type="button" class="btn s" data-cevir="1">Çevir</button><span class="st-i">Açıklamalar, alt başlık ve öne çıkan özellikler birlikte çevrilir; <b>Kaydet</b>'e basana kadar siteye gitmez.</span></div><div class="cvr-geri"></div><h3>Öne çıkan özellikler <small>Ürün sayfasında başlığın hemen altında simgeli kutucuklar olarak görünür. Ürün hangi özelliğiyle öne çıkıyorsa onu yazın; boş bırakırsanız bu alan sitede hiç görünmez.</small></h3>
   <label>Alt başlık <small>ürünün ne olduğunu tek satırda söyler · örn. “Kepek ve yağlanma karşıtı şampuan”</small><input id="f_altb" maxlength="90" value="${esc(u.alt_baslik||"")}" placeholder="Örn. Mat görünümlü, sert tutuşlu şekillendirici kil"></label>
   <div id="ozAlan" style="margin-top:12px"></div></div></div>
-  <div class="ks" data-ks="metin"><div class="bl">
+  <div class="ks" data-ks="metin"><div class="bl"><div class="cvr"><span class="cvr-b">Yazıları çevir:</span><select class="cdil" aria-label="Hedef dil"><option value="tr">Türkçe</option><option value="en">İngilizce</option><option value="de">Almanca</option><option value="fr">Fransızca</option><option value="it">İtalyanca</option><option value="es">İspanyolca</option><option value="ru">Rusça</option><option value="ar">Arapça</option></select><button type="button" class="btn s" data-cevir="1">Çevir</button><span class="st-i">Açıklamalar, alt başlık ve öne çıkan özellikler birlikte çevrilir; <b>Kaydet</b>'e basana kadar siteye gitmez.</span></div><div class="cvr-geri"></div>
   ${T("f_ac","Kısa açıklama <small>müşterinin ilk gördüğü metin · satırı “- ” ile başlatırsanız madde olur</small>",u.aciklama,3,"")}
   <div class="g2">${T("f_ku","Kullanım önerisi",u.kullanim,3,"",2000)}${T("f_ic","İçindekiler",u.icerik,3,"",3000)}</div>
   ${T("f_ur","Üretici firma bilgisi <small>üreticinin ürün sayfasından/broşüründen</small>",u.uretici_bilgi,3,"")}
@@ -555,7 +560,7 @@ function karGuncelle(){
 }
 let geriGal=null,geriSil=null;   // son "galeriye ekle" ve son silinen gorsel: geri alinabilsin
 function galCiz(){
-  vidCiz();ozCiz();
+  vidCiz();ozCiz();cvrCiz();
   const el=$("#gal");if(!el||!edit)return;
   const yeni=new Set(geriGal&&geriGal.id===edit.id?geriGal.urls:[]);
   el.innerHTML=`${geriSil&&geriSil.id===edit.id?`<div class="geri-bar">Görsel silindi.<button type="button" class="btn g s" data-gundo="1">Geri al</button></div>`:""}<div class="imgs">${edit.imgs.map((x,i)=>`<div class="im${i?"":" main"}${yeni.has(x)?" yeni":""}">${i?"":`<span class="tag">ANA</span>`}<div class="pic"><img src="${esc(x)}" alt=""></div>
@@ -706,6 +711,54 @@ let _ozT=0;function ozOnizle(){clearTimeout(_ozT);_ozT=setTimeout(()=>{const a=d
   const tmp=edit.oz;const ab=($("#f_altb")||{}).value||"";const O=tmp.filter(o=>o.baslik&&o.deger);
   const html=O.length||ab.trim()?`<div class="t">Sitede böyle görünecek:</div>${ab.trim()?`<div class="ab">${esc(ab)}</div>`:""}<div class="gr">${O.map(o=>`<div class="it">${ozSvg(o.ikon)}<div><b>${esc(o.baslik)}</b><span>${esc(o.deger)}</span></div></div>`).join("")}</div>`:"";
   if(on){if(html)on.innerHTML=html;else on.remove()}else if(html){const d=document.createElement("div");d.className="ozon";d.innerHTML=html;el.appendChild(d)}},120)}
+
+/* ================= Çeviri (anahtarsız Google; Supabase'de DEEPL_KEY tanımlanırsa DeepL) ================= */
+const CVR_DIL={tr:"Türkçe",en:"İngilizce",de:"Almanca",fr:"Fransızca",it:"İtalyanca",es:"İspanyolca",ru:"Rusça",ar:"Arapça"};
+const CVR_ALAN=["#f_altb","#f_ac","#f_ku","#f_ic","#f_ur"];
+let geriCvr=null;
+function cvrCiz(){
+  document.querySelectorAll(".cvr-geri").forEach(el=>{el.innerHTML=geriCvr&&edit&&geriCvr.id===edit.id?`<div class="geri-bar">Yazılar ${esc(CVR_DIL[geriCvr.dil]||geriCvr.dil)} diline çevrildi. Kontrol edip <b>Kaydet</b>'e basın.<button type="button" class="btn g s" data-cvrundo="1">Geri al (orijinal metin)</button></div>`:""});
+}
+// uzun metni satır sonlarından bölerek parçala
+function cvrParca(t,n=1800){const P=[];let c="";for(const sat of String(t).split(/(\n)/)){if((c+sat).length>n&&c){P.push(c);c=""}if(sat.length>n){for(let i=0;i<sat.length;i+=n)P.push(sat.slice(i,i+n))}else c+=sat}if(c)P.push(c);return P}
+async function cvrGoogle(t,dil){
+  const out=[];for(const p of cvrParca(t)){
+    if(!p.trim()){out.push(p);continue}
+    const r=await fetch("https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&dt=t&tl="+encodeURIComponent(dil),{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"},body:"q="+encodeURIComponent(p)});
+    if(!r.ok)throw new Error("Çeviri servisi yanıt vermedi ("+r.status+")");
+    const j=await r.json();out.push((j&&j[0]||[]).map(x=>x&&x[0]||"").join(""));
+  }return out.join("");
+}
+async function cevirListe(metinler,dil){
+  // 1) sunucu fonksiyonu (DeepL anahtarı tanımlıysa onu, yoksa Google'ı kullanır)
+  try{const j=await cek("cevir",undefined,undefined,{metinler,hedef:dil});if(j&&Array.isArray(j.ceviriler)&&j.ceviriler.length===metinler.length)return j.ceviriler}
+  catch(e){if(/Yetkisiz/.test(e.message))throw e}
+  // 2) sunucu fonksiyonu eski sürümse ya da ulaşılamazsa doğrudan tarayıcıdan
+  const R=[];for(const m of metinler)R.push(await cvrGoogle(m,dil));return R;
+}
+$("#app").addEventListener("click",async e=>{
+  const b=e.target.closest("[data-cevir]");
+  if(b&&edit){
+    const dil=(b.parentElement.querySelector(".cdil")||{}).value||"tr";
+    const alan=CVR_ALAN.map(k=>[k,document.querySelector(k)]).filter(([,el])=>el&&el.value.trim());
+    const O=edit.oz||[],ozM=[];O.forEach((o,i)=>{if((o.baslik||"").trim())ozM.push([i,"baslik",o.baslik]);if((o.deger||"").trim())ozM.push([i,"deger",o.deger])});
+    const metin=[...alan.map(([,el])=>el.value),...ozM.map(x=>x[2])];
+    if(!metin.length)return toast("Çevrilecek yazı yok. Önce “Üreticiden getir” ile bilgileri çekin ya da yazın.");
+    const top=metin.reduce((t,x)=>t+x.length,0);if(top>20000)return toast("Metin çok uzun (en fazla 20.000 karakter). Açıklamaları biraz kısaltın.");
+    document.querySelectorAll("[data-cevir]").forEach(x=>{x.disabled=true;x.textContent="Çevriliyor…"});
+    try{
+      const C=await cevirListe(metin,dil);
+      geriCvr={id:edit.id,dil,alan:Object.fromEntries(alan.map(([k,el])=>[k,el.value])),oz:JSON.parse(JSON.stringify(O))};
+      alan.forEach(([,el],i)=>{el.value=C[i]});
+      ozM.forEach(([i,k],j)=>{O[i][k]=String(C[alan.length+j]||"").slice(0,k==="baslik"?40:160)});
+      ozCiz();cvrCiz();toast(`${CVR_DIL[dil]} diline çevrildi. Kaydet'e basmayı unutmayın.`);
+    }catch(x){toast("Çeviri yapılamadı: "+x.message)}
+    finally{document.querySelectorAll("[data-cevir]").forEach(x=>{x.disabled=false;x.textContent="Çevir"})}
+    return}
+  if(e.target.closest("[data-cvrundo]")&&edit&&geriCvr&&geriCvr.id===edit.id){
+    Object.entries(geriCvr.alan).forEach(([k,v])=>{const el=document.querySelector(k);if(el)el.value=v});
+    edit.oz=geriCvr.oz;geriCvr=null;ozCiz();cvrCiz();toast("Orijinal metin geri getirildi");}
+});
 /* ================= Urun videolari ================= */
 const VID_EN=4,VID_MB=50;
 let geriVid=null;
@@ -1489,9 +1542,9 @@ const sayiYaz=n=>n==null||n===""?"":String(Math.round(n*100)/100).replace(".",",
 const CEK_FN=SB+"/functions/v1/urun-bilgi-cek";
 const CEK_ALAN=[["aciklama","Kısa açıklama","#f_ac"],["uretici_bilgi","Üretici firma bilgisi","#f_ur"],["kullanim","Kullanım önerisi","#f_ku"],["icerik","İçindekiler","#f_ic"]];
 let cekSon=null,ck={aday:{},harita:{},durum:{}};   // aday: emin olunamayan urunler icin olasi sayfalar
-async function cek(islem,url,q){
+async function cek(islem,url,q,ek){
   const t=await token();let r;
-  try{r=await fetch(CEK_FN,{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+t,"Content-Type":"application/json"},body:JSON.stringify({islem,url,q})})}
+  try{r=await fetch(CEK_FN,{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+t,"Content-Type":"application/json"},body:JSON.stringify({islem,url,q,...(ek||{})})})}
   catch(e){throw new Error("Sunucu fonksiyonuna ulaşılamadı. Supabase'de “urun-bilgi-cek” fonksiyonu kurulu mu?")}
   if(r.status===404)throw new Error("Sunucu fonksiyonu bulunamadı. Supabase'de “urun-bilgi-cek” adıyla kurulmalı.");
   if(islem==="gorsel"){if(!r.ok){let m="";try{m=(await r.json()).hata}catch(e){}throw new Error(m||"Görsel alınamadı")}return await r.blob()}
