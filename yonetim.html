@@ -232,7 +232,13 @@ table.tg{width:100%;border-collapse:collapse;font-size:14px}.tg th{position:stic
 .ozr{display:grid;grid-template-columns:40px 170px minmax(0,1fr) minmax(0,1.6fr) auto;gap:8px;align-items:center;background:#fff;border:1px solid var(--line,#e5e2dc);border-radius:10px;padding:8px}
 .ozr .ozi{width:40px;height:40px;border-radius:9px;background:#f4f2ee;display:grid;place-items:center}
 .ozr .ozi svg{width:22px;height:22px}
-.ozr select,.ozr input{width:100%;min-width:0}
+.ozr select,.ozr input,.ozr textarea{width:100%;min-width:0}
+.ozr textarea{resize:vertical;min-height:40px;line-height:1.4;font:inherit;padding:8px 10px}
+.ozr{align-items:start}
+.ozon .it.g{grid-column:1/-1}
+.ozon .ozl{margin:4px 0 0;padding-left:18px;font-size:14px;color:#444;columns:2;column-gap:28px}
+.ozon .ozl li{margin:2px 0;break-inside:avoid}
+.ozon .ozl li.h{list-style:none;margin-left:-18px;font-weight:600;font-style:normal;color:#222;column-span:all}
 .ozr .tb{display:flex;gap:4px}
 .ozr .tb button{width:32px;height:32px;border:1px solid var(--line,#e5e2dc);background:#fff;border-radius:8px;cursor:pointer}
 .ozr .tb button:disabled{opacity:.35;cursor:default}
@@ -248,7 +254,7 @@ table.tg{width:100%;border-collapse:collapse;font-size:14px}.tg th{position:stic
 .ozon .it svg{width:28px;height:28px;flex:none}
 .ozon .it b{display:block;font-size:13px}
 .ozon .it span{font-size:14px;font-style:italic;color:#444}
-@media(max-width:700px){.ozr{grid-template-columns:40px minmax(0,1fr) auto}.ozr select{grid-column:2;grid-row:1}.ozr input{grid-column:1/-1}.ozr .tb{grid-column:3;grid-row:1}.ozon .gr{grid-template-columns:1fr}}
+@media(max-width:700px){.ozr{grid-template-columns:40px minmax(0,1fr) auto}.ozr select{grid-column:2;grid-row:1}.ozr input,.ozr textarea{grid-column:1/-1}.ozr .tb{grid-column:3;grid-row:1}.ozon .gr{grid-template-columns:1fr}}
 .sl-im .tn-o{display:none}
 </style>
 </head>
@@ -593,7 +599,7 @@ $("#app").addEventListener("click",async e=>{
       const veri={ad_tam,marka,ml,aktif,fiyat,alis_fiyat:alis,alis_tarih:row.querySelector("#f_atarih").disabled?(u.alis_tarih||null):(row.querySelector("#f_atarih").value||null),sira:parseInt(row.querySelector("#f_sira").value,10)||0,aciklama:v("#f_ac"),uretici_bilgi:v("#f_ur"),uzman_ad:v("#f_uzad"),uzman_unvan:v("#f_uzun"),uzman_gorus:v("#f_uz"),kullanim:v("#f_ku"),icerik:v("#f_ic"),
         foto:edit.imgs[0]||"",galeri:edit.imgs.slice(1),guncelleme:new Date().toISOString()};
       if("kaynak_url" in u&&row.querySelector("#f_kaynak"))veri.kaynak_url=v("#f_kaynak");
-      if("ozellikler" in u){veri.ozellikler=(edit.oz||[]).map(o=>({ikon:o.ikon in OZ_IK?o.ikon:"genel",baslik:String(o.baslik||"").trim().slice(0,40),deger:String(o.deger||"").trim().slice(0,160)})).filter(o=>o.baslik&&o.deger);veri.alt_baslik=v("#f_altb")}
+      if("ozellikler" in u){veri.ozellikler=(edit.oz||[]).map(o=>({ikon:o.ikon in OZ_IK?o.ikon:"genel",baslik:String(o.baslik||"").trim().slice(0,40),deger:String(o.deger||"").replace(/\r/g,"").replace(/\n{3,}/g,"\n\n").trim().slice(0,OZ_UZUN)})).filter(o=>o.baslik&&o.deger);veri.alt_baslik=v("#f_altb")}
       else if((edit.oz||[]).length||v("#f_altb"))throw new Error("Öne çıkan özellikleri kaydetmek için önce Supabase'de 23_urun_ozellikleri.sql dosyasını çalıştırın");
       if("videolar" in u)veri.videolar=edit.vids.map(x=>({tur:x.tur,kaynak:x.kaynak,kapak:x.kapak||"",baslik:(x.baslik||"").trim()}));
       else if(edit.vids.length)throw new Error("Videoları kaydetmek için önce Supabase'de 22_urun_videolari.sql dosyasını çalıştırın");
@@ -648,6 +654,12 @@ const OZ_IK={
 const ozSvg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${(OZ_IK[k]||OZ_IK.genel).s}</svg>`;
 // "3/4" ya da "4 üzerinden 3" gibi bir değerden ölçek çıkar
 const ozOlcek=d=>{const m=String(d||"").match(/([0-5])\s*\/\s*([45])|([45])\s*üzerinden\s*([0-5])/i);return m?(m[1]?{v:+m[1],t:+m[2]}:{v:+m[4],t:+m[3]}):null};
+// değer: tek satırsa düz yazı; birden çok satırsa madde listesi (tamamı büyük harf satır = ara başlık)
+const OZ_UZUN=1500;
+function ozSatirlar(d){return String(d||"").split(/\r?\n/).map(x=>x.replace(/^\s*[-•*·▪●]\s*/,"").trim()).filter(Boolean)}
+function ozDegerHTML(d){const L=ozSatirlar(d);if(L.length<2)return `<span>${esc(L[0]||"")}</span>`;
+  return `<ul class="ozl">${L.map(x=>/[A-ZÇĞİÖŞÜ]/.test(x)&&x===x.toLocaleUpperCase("tr")&&x.length>3?`<li class="h">${esc(x)}</li>`:`<li>${esc(x)}</li>`).join("")}</ul>`}
+const ozGenis=d=>ozSatirlar(d).length>3;
 
 const OZ_EN=8;
 const OZ_HAZIR=[["hacim","Hacim"],["ph","pH"],["icerik","Öne çıkan içerik"],["icermez","İçermez"],["tutus","Tutuş"],["bitis","Bitiş"],["sac","Saç tipi"],["koku","Koku"],["vegan","Vegan"],["yer","Üretim yeri"],["sure","Etki süresi"],["kullan","Kullanım"]];
@@ -659,11 +671,11 @@ function ozCiz(){
   el.innerHTML=`${geriOz&&geriOz.id===edit.id?`<div class="geri-bar">Özellik kaldırıldı.<button type="button" class="btn g s" data-ozundo="1">Geri al</button></div>`:""}
   <div class="ozl">${O.map((o,i)=>`<div class="ozr"><span class="ozi">${ozSvg(o.ikon)}</span>${sec(i)}
      <input data-ozb="${i}" maxlength="40" placeholder="Başlık, örn. İçermez" value="${esc(o.baslik||"")}">
-     <input data-ozd="${i}" maxlength="160" placeholder="Değer, örn. Paraben, SLS, silikon" value="${esc(o.deger||"")}">
+     <textarea data-ozd="${i}" rows="${Math.min(12,Math.max(1,ozSatirlar(o.deger).length))}" maxlength="${OZ_UZUN}" placeholder="Değer, örn. Paraben, SLS, silikon · birden çok satır yazarsanız sitede madde madde görünür">${esc(o.deger||"")}</textarea>
      <span class="tb"><button type="button" data-ozu="${i}" title="Yukarı" ${i?"":"disabled"}>▲</button><button type="button" data-ozal="${i}" title="Aşağı" ${i<O.length-1?"":"disabled"}>▼</button><button type="button" data-ozs="${i}" title="Kaldır">✕</button></span></div>`).join("")}</div>
   ${O.length<OZ_EN?`<div class="st-i" style="margin-top:12px">Hızlı ekle:</div><div class="ozh">${OZ_HAZIR.map(([k,b])=>`<button type="button" data-ozek="${k}|${esc(b)}">${ozSvg(k)}${esc(b)}</button>`).join("")}</div>
    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn g s" data-ozdoldur="1">Ürün bilgilerinden otomatik doldur</button></div>`:`<div class="st-i" style="margin-top:8px">En fazla ${OZ_EN} özellik eklenebilir.</div>`}
-  ${O.some(o=>o.baslik&&o.deger)||ab.trim()?`<div class="ozon"><div class="t">Sitede böyle görünecek:</div>${ab.trim()?`<div class="ab">${esc(ab)}</div>`:""}<div class="gr">${O.filter(o=>o.baslik&&o.deger).map(o=>`<div class="it">${ozSvg(o.ikon)}<div><b>${esc(o.baslik)}</b><span>${esc(o.deger)}</span></div></div>`).join("")}</div></div>`:""}
+  ${O.some(o=>o.baslik&&o.deger)||ab.trim()?`<div class="ozon"><div class="t">Sitede böyle görünecek:</div>${ab.trim()?`<div class="ab">${esc(ab)}</div>`:""}<div class="gr">${O.filter(o=>o.baslik&&o.deger).map(o=>`<div class="it${ozGenis(o.deger)?" g":""}">${ozSvg(o.ikon)}<div><b>${esc(o.baslik)}</b>${ozDegerHTML(o.deger)}</div></div>`).join("")}</div></div>`:""}
   ${O.length||(edit.ozIlk||0)?`<div class="st-i" style="margin-top:8px">Değişiklikler sayfanın altındaki <b>Kaydet</b> ile saklanır.</div>`:""}`;
 }
 function ozOner(u){
@@ -701,7 +713,7 @@ $("#app").addEventListener("click",e=>{
 document.addEventListener("input",e=>{
   const t=e.target;if(!edit||!t.dataset)return;const O=edit.oz||[];
   if(t.dataset.ozb!=null&&O[+t.dataset.ozb]){O[+t.dataset.ozb].baslik=t.value;ozOnizle()}
-  else if(t.dataset.ozd!=null&&O[+t.dataset.ozd]){O[+t.dataset.ozd].deger=t.value;ozOnizle()}
+  else if(t.dataset.ozd!=null&&O[+t.dataset.ozd]){O[+t.dataset.ozd].deger=t.value;t.style.height="auto";t.style.height=Math.min(t.scrollHeight+2,320)+"px";ozOnizle()}
   else if(t.id==="f_altb")ozOnizle();
 });
 document.addEventListener("change",e=>{const t=e.target;if(!edit||!t.dataset||t.dataset.ozk==null)return;const o=(edit.oz||[])[+t.dataset.ozk];if(o){o.ikon=t.value;
@@ -710,7 +722,7 @@ let _ozT=0;function ozOnizle(){clearTimeout(_ozT);_ozT=setTimeout(()=>{const a=d
   const el=$("#ozAlan");if(!el)return;const on=el.querySelector(".ozon"),yer=document.createElement("div");
   // yalnız önizleme kutusunu yenile, yazılan kutuya dokunma
   const tmp=edit.oz;const ab=($("#f_altb")||{}).value||"";const O=tmp.filter(o=>o.baslik&&o.deger);
-  const html=O.length||ab.trim()?`<div class="t">Sitede böyle görünecek:</div>${ab.trim()?`<div class="ab">${esc(ab)}</div>`:""}<div class="gr">${O.map(o=>`<div class="it">${ozSvg(o.ikon)}<div><b>${esc(o.baslik)}</b><span>${esc(o.deger)}</span></div></div>`).join("")}</div>`:"";
+  const html=O.length||ab.trim()?`<div class="t">Sitede böyle görünecek:</div>${ab.trim()?`<div class="ab">${esc(ab)}</div>`:""}<div class="gr">${O.map(o=>`<div class="it${ozGenis(o.deger)?" g":""}">${ozSvg(o.ikon)}<div><b>${esc(o.baslik)}</b>${ozDegerHTML(o.deger)}</div></div>`).join("")}</div>`:"";
   if(on){if(html)on.innerHTML=html;else on.remove()}else if(html){const d=document.createElement("div");d.className="ozon";d.innerHTML=html;el.appendChild(d)}},120)}
 
 /* ================= Çeviri (anahtarsız Google; Supabase'de DEEPL_KEY tanımlanırsa DeepL) ================= */
@@ -751,7 +763,7 @@ $("#app").addEventListener("click",async e=>{
       const C=await cevirListe(metin,dil);
       geriCvr={id:edit.id,dil,alan:Object.fromEntries(alan.map(([k,el])=>[k,el.value])),oz:JSON.parse(JSON.stringify(O))};
       alan.forEach(([,el],i)=>{el.value=C[i]});
-      ozM.forEach(([i,k],j)=>{O[i][k]=String(C[alan.length+j]||"").slice(0,k==="baslik"?40:160)});
+      ozM.forEach(([i,k],j)=>{O[i][k]=String(C[alan.length+j]||"").slice(0,k==="baslik"?40:OZ_UZUN)});
       ozCiz();cvrCiz();toast(`${CVR_DIL[dil]} diline çevrildi. Kaydet'e basmayı unutmayın.`);
     }catch(x){toast("Çeviri yapılamadı: "+x.message)}
     finally{document.querySelectorAll("[data-cevir]").forEach(x=>{x.disabled=false;x.textContent="Çevir"})}

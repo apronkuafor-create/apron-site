@@ -884,6 +884,11 @@ footer .lgf{height:44px!important}
 .ozi>svg{width:34px;height:34px;flex:none;color:var(--i-ink);margin-top:1px}
 .ozi b{display:block;font-size:14px;font-weight:600;color:var(--i-ink)}
 .ozi span{display:block;font-size:15.5px;font-style:italic;color:#424245;line-height:1.4;margin-top:3px}
+.ozi.g{grid-column:1/-1}
+.ozi .ozl{margin:6px 0 0;padding-left:18px;color:#424245;font-size:15px;line-height:1.55;columns:2;column-gap:32px}
+.ozi .ozl li{break-inside:avoid}
+.ozi .ozl li.h{list-style:none;margin-left:-18px;font-weight:600;color:var(--i-ink);font-size:13.5px;letter-spacing:.02em;column-span:all;margin-bottom:2px}
+@media(max-width:560px){.ozi .ozl{columns:1}}
 .ozbr{display:flex;gap:4px;margin-top:8px;max-width:150px}.ozbr b{flex:1;height:5px;border-radius:3px;background:#d2d2d7}.ozbr b.d{background:var(--i-ink)}
 .ozih{font-size:14px;color:var(--i-mute);padding-bottom:6px}
 .ozih a{color:var(--i-ink);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
@@ -1120,11 +1125,17 @@ const OZ_IK={
 const ozSvg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${(OZ_IK[k]||OZ_IK.genel).s}</svg>`;
 // "3/4" ya da "4 üzerinden 3" gibi bir değerden ölçek çıkar
 const ozOlcek=d=>{const m=String(d||"").match(/([0-5])\s*\/\s*([45])|([45])\s*üzerinden\s*([0-5])/i);return m?(m[1]?{v:+m[1],t:+m[2]}:{v:+m[4],t:+m[3]}):null};
+// değer: tek satırsa düz yazı; birden çok satırsa madde listesi (tamamı büyük harf satır = ara başlık)
+const OZ_UZUN=1500;
+function ozSatirlar(d){return String(d||"").split(/\r?\n/).map(x=>x.replace(/^\s*[-•*·▪●]\s*/,"").trim()).filter(Boolean)}
+function ozDegerHTML(d){const L=ozSatirlar(d);if(L.length<2)return `<span>${esc(L[0]||"")}</span>`;
+  return `<ul class="ozl">${L.map(x=>/[A-ZÇĞİÖŞÜ]/.test(x)&&x===x.toLocaleUpperCase("tr")&&x.length>3?`<li class="h">${esc(x)}</li>`:`<li>${esc(x)}</li>`).join("")}</ul>`}
+const ozGenis=d=>ozSatirlar(d).length>3;
 
 function ozBlok(u){const O=(Array.isArray(u.ozellikler)?u.ozellikler:[]).filter(o=>o&&o.baslik&&o.deger),ab=String(u.alt_baslik||"").trim(),k=ihtiyac(u);
   if(!O.length&&!ab)return olcekUrun(u);
   return `${ab?`<p class="ozab">${esc(ab)}</p>`:""}${O.length?`<div class="ozg">${O.map(o=>{const c=o.ikon==="tutus"?ozOlcek(o.deger):null;
-    return `<div class="ozi">${ozSvg(o.ikon)}<div><b>${esc(o.baslik)}</b><span>${esc(o.deger)}</span>${c?`<i class="ozbr" aria-hidden="true">${Array.from({length:c.t},(_,i)=>`<b${i<c.v?' class="d"':""}></b>`).join("")}</i>`:""}</div></div>`}).join("")}</div>${k!=="diger"?`<div class="ozih">İhtiyaç: <a data-ih="${k}">${esc(IH_AD[k])}</a></div>`:""}`:olcekUrun(u)}`}
+    return `<div class="ozi${ozGenis(o.deger)?" g":""}">${ozSvg(o.ikon)}<div><b>${esc(o.baslik)}</b>${ozDegerHTML(o.deger)}${c?`<i class="ozbr" aria-hidden="true">${Array.from({length:c.t},(_,i)=>`<b${i<c.v?' class="d"':""}></b>`).join("")}</i>`:""}</div></div>`}).join("")}</div>${k!=="diger"?`<div class="ozih">İhtiyaç: <a data-ih="${k}">${esc(IH_AD[k])}</a></div>`:""}`:olcekUrun(u)}`}
 // kartta marka adı ayrıca yazıldığı için baştaki marka adını kısalt
 function kisaAd(u){let a=String(u.ad_tam||"");const m=String(u.marka||"").trim();
   if(m){const r=new RegExp("^"+m.replace(/[.*+?^${}()|[\]\\]/g,"\\$&").replace(/'/g,"['’]?")+"\\s*[-–:]?\\s*","i");const b=a.replace(r,"");if(b.length>3)a=b}
